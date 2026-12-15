@@ -133,6 +133,6 @@ for /f "delims=" %%v in ('tcopy --version') do set "TCOPY_VERSION=%%v"
 
 echo.
 echo ==^> Installed tcopy !TCOPY_VERSION!
-echo Next step:  configure this machine, see docs/Setup.md
+echo Next step:  configure this machine, see docs/00_Setup.md
 echo Uninstall:  npm rm -g tcopy
 exit /b 0

@@ -24,13 +24,13 @@ See [05_Modes.md](05_Modes.md) for how they differ.
 Storage mode
 ------------
 
-On every machine, `tcopy.env`:  
+On every machine, `.env`:  
 
 ```
 MODE=storage
 ```
 
-and `storage.env`, with the path of the shared folder on that machine:  
+and `.env.storage`, with the path of the shared folder on that machine:  
 
 ```
 STORAGE_PATH=/Users/me/Dropbox/tcopy
@@ -45,20 +45,20 @@ automatically. Without it, use `tpaste`.
 Server mode
 -----------
 
-On every machine, including the server, `tcopy.env`:  
+On every machine, including the server, `.env`:  
 
 ```
 MODE=server
 ```
 
-On the server, `server.env`:  
+On the server, `.env.server`:  
 
 ```
 ENVIRONMENT=server
 PORT=5460
 ```
 
-On each client, `server.env`, with the address of your server:  
+On each client, `.env.server`, with the address of your server:  
 
 ```
 ENVIRONMENT=client

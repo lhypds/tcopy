@@ -52,7 +52,7 @@ you copied in storage mode are left alone.
 
 `reset` stops the background process, does everything `clear` does, and then
 restores the configuration files to their defaults. You will need to
-configure the machine again afterwards — see [Setup.md](Setup.md).  
+configure the machine again afterwards — see [00_Setup.md](00_Setup.md).  
 
 
 `update`

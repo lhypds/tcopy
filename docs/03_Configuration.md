@@ -23,27 +23,27 @@ Files
 
 | File            | Purpose                                     |
 |-----------------|---------------------------------------------|
-| `tcopy.env`     | `MODE` — `server` or `storage`               |
-| `server.env`    | Server mode settings                         |
-| `storage.env`   | Storage mode settings                        |
+| `.env`          | `MODE` — `server` or `storage`               |
+| `.env.server`   | Server mode settings                         |
+| `.env.storage`  | Storage mode settings                        |
 | `state/`        | Logs, pid files, peer ids, clipboard file    |
 
 They are plain `KEY=value` files. `#` starts a comment, and values are never
 interpolated, so a Windows path like `C:\Users\me` stays intact.  
 
-You edit them by hand — see [Setup.md](Setup.md) for what each machine needs.  
+You edit them by hand — see [00_Setup.md](00_Setup.md) for what each machine needs.  
 
 
-`tcopy.env`
------------
+`.env`
+------
 
 | Key    | Default | Description                       |
 |--------|---------|-----------------------------------|
 | `MODE` | *(unset)* | `server` or `storage`. Asked on first use if empty. |
 
 
-`server.env`
-------------
+`.env.server`
+-------------
 
 | Key                  | Default   | Description                                        |
 |----------------------|-----------|----------------------------------------------------|
@@ -57,8 +57,8 @@ Line endings are not converted in server mode — the text is relayed as-is.
 `LINE_ENDING_SAVING` only applies to storage mode.  
 
 
-`storage.env`
--------------
+`.env.storage`
+--------------
 
 | Key                  | Default      | Description                                    |
 |----------------------|--------------|------------------------------------------------|
@@ -84,6 +84,13 @@ Runtime artifacts, safe to delete — `tcopy clear` removes them for you.
 | `server-id`, `client-id` | Peer ids used to identify machines      |
 | `server.clipboard`  | The clipboard file, server mode only         |
 | `storage/`          | Default storage folder, if `STORAGE_PATH` is unset |
+
+
+Upgrading
+---------
+
+The files used to be called `tcopy.env`, `server.env` and `storage.env`. They
+are renamed automatically the next time tcopy runs.  
 
 
 Upgrading from 0.0.x

@@ -226,7 +226,7 @@ async function cmdStart() {
   const mode = await ensureMode();
   const target = daemonFor(mode);
   if (!target) {
-    console.error(`Error: ENVIRONMENT is not set in ${ENV_FILES.server}. See docs/Setup.md.`);
+    console.error(`Error: ENVIRONMENT is not set in ${ENV_FILES.server}. See docs/00_Setup.md.`);
     return 1;
   }
 
@@ -249,7 +249,7 @@ async function cmdStop() {
   const mode = await ensureMode();
   const target = daemonFor(mode);
   if (!target) {
-    console.error(`Error: ENVIRONMENT is not set in ${ENV_FILES.server}. See docs/Setup.md.`);
+    console.error(`Error: ENVIRONMENT is not set in ${ENV_FILES.server}. See docs/00_Setup.md.`);
     return 1;
   }
 

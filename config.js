@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renameEnvFiles } from './utils/renameEnvFiles.cjs';
 
 export const packageRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -28,9 +29,9 @@ export const configDir = process.env.TCOPY_CONFIG_DIR
 export const stateDir = path.join(configDir, 'state');
 
 export const ENV_FILES = {
-  tcopy: path.join(configDir, 'tcopy.env'),
-  server: path.join(configDir, 'server.env'),
-  storage: path.join(configDir, 'storage.env'),
+  tcopy: path.join(configDir, '.env'),
+  server: path.join(configDir, '.env.server'),
+  storage: path.join(configDir, '.env.storage'),
 };
 
 const DEFAULTS = {
@@ -173,11 +174,14 @@ const LEGACY_SOURCES = [
 ];
 
 // Settings that no longer mean anything after the rewrite. PM2_NAME was here
-// until ecosystem.config.cjs brought it back — it is read from server.env when
+// until ecosystem.config.cjs brought it back — it is read from .env.server when
 // the server runs under PM2, so a migrating value is worth keeping.
 const OBSOLETE_KEYS = new Set();
 
 export function migrateLegacyConfig() {
+  // First, so that settings under the old names win over the 0.0.x ones.
+  renameEnvFiles(configDir);
+
   const migrated = [];
   for (const { scope, file } of LEGACY_SOURCES) {
     if (fs.existsSync(ENV_FILES[scope])) continue;
@@ -243,6 +247,7 @@ export function getStoragePaths() {
 // Loads a config scope into process.env for the server-mode modules, which
 // read their settings via process.env.
 export function loadIntoProcessEnv(scope) {
+  renameEnvFiles(configDir);
   for (const [key, value] of readEnvFile(scope)) {
     if (value !== '') process.env[key] = value;
   }

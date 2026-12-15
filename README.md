@@ -36,7 +36,7 @@ This installs the dependencies and puts the four commands — `tcopy`, `tpaste`,
 `fcopy`, `fpaste` — on your PATH. On Windows npm generates `.cmd` and `.ps1`
 shims, so they work the same in cmd, PowerShell and Git Bash.  
 
-Then configure each machine — see [Setup](docs/Setup.md).  
+Then configure each machine — see [Setup](docs/00_Setup.md).  
 
 To remove it again, run `./uninstall.sh` (or `npm rm -g tcopy` on Windows).
 Your configuration is kept unless you pass `--purge`.  
@@ -91,7 +91,7 @@ Documentation
 
 | Document | Contents |
 |----------|----------|
-| [Setup](docs/Setup.md)                    | Configuring a machine for server mode or storage mode |
+| [Setup](docs/00_Setup.md)                 | Configuring a machine for server mode or storage mode |
 | [Modes](docs/05_Modes.md)                | Server mode vs storage mode, and how text and files move in each |
 | [Commands](docs/04_Commands.md)           | Management commands — `start`, `stop`, `restart`, `info`, `clear`, `reset`, `update` |
 | [Configuration](docs/03_Configuration.md) | Every setting, where it is stored, and the runtime state directory |

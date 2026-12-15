@@ -59,4 +59,4 @@ away from your real configuration in `~/.config/tcopy/`:
 export TCOPY_CONFIG_DIR=/tmp/tcopy-test
 ```
 
-Then create the configuration files there — see [Setup.md](Setup.md).  
+Then create the configuration files there — see [00_Setup.md](00_Setup.md).  

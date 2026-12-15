@@ -35,18 +35,19 @@ esac
 
 # Config lives in a per-user directory rather than the checkout — see config.js.
 CONFIG_DIR="${TCOPY_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/tcopy}"
+node "$SCRIPT_DIR/utils/renameEnvFiles.cjs" "$CONFIG_DIR"
 
 read_env() { # read_env <file> <key>
   [ -f "$1" ] || return 0
   grep -m1 "^$2=" "$1" 2>/dev/null | cut -d= -f2- | tr -d '\r' || true
 }
 
-MODE="$(read_env "$CONFIG_DIR/tcopy.env" MODE)"
-ENVIRONMENT="$(read_env "$CONFIG_DIR/server.env" ENVIRONMENT)"
-PM2_NAME="$(read_env "$CONFIG_DIR/server.env" PM2_NAME)"
-PORT="$(read_env "$CONFIG_DIR/server.env" PORT)"
+MODE="$(read_env "$CONFIG_DIR/.env" MODE)"
+ENVIRONMENT="$(read_env "$CONFIG_DIR/.env.server" ENVIRONMENT)"
+PM2_NAME="$(read_env "$CONFIG_DIR/.env.server" PM2_NAME)"
+PORT="$(read_env "$CONFIG_DIR/.env.server" PORT)"
 
-# MODE is checked as well as ENVIRONMENT: server.env keeps its old ENVIRONMENT
+# MODE is checked as well as ENVIRONMENT: .env.server keeps its old ENVIRONMENT
 # after a switch to storage mode, so ENVIRONMENT alone would start a server-mode
 # process when the watcher was wanted.
 use_pm2=false
