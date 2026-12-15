@@ -34,7 +34,6 @@
     "server_mode/utils/",
     "server_mode/constants.js",
     "ecosystem.config.cjs",
-    "doc/Setup.md",
     "README.md"
   ],
   "scripts": {

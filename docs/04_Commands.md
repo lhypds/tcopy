@@ -7,6 +7,7 @@ Everything that is not copy/paste lives under `tcopy`.
 
 | Command         | Description                                             |
 |-----------------|---------------------------------------------------------|
+| `tcopy setup`   | Initial setup                                           |
 | `tcopy start`   | Start server/watcher                                    |
 | `tcopy stop`    | Stop server/watcher                                     |
 | `tcopy restart` | Restart server/watcher                                  |
@@ -18,6 +19,16 @@ Everything that is not copy/paste lives under `tcopy`.
 | `tcopy -h`      | Show help                                               |
 
 `-v`/`--version` and `-h`/`--help` also work on `tpaste`, `fcopy` and `fpaste`.  
+
+
+`setup`
+-------
+
+Asks for the mode, then for whatever that mode needs: the storage folder for
+storage mode, or the environment (`server`/`client`) for server mode — followed
+by the server URL for a client or the port for a server, and then the pm2
+process name for either. Writes the answers to the config directory. Run it
+again at any time to reconfigure.  
 
 
 `start`, `stop`, `restart`
@@ -51,7 +62,8 @@ settings, and whether the background process is running.
 you copied in storage mode are left alone.  
 
 `reset` stops the background process, does everything `clear` does, and then
-restores the configuration files to their defaults. Follow the [setup guide](../doc/Setup.md) to configure it again.
+restores the configuration files to their defaults. You will need to run
+`tcopy setup` again afterwards.  
 
 
 `update`

@@ -36,7 +36,11 @@ This installs the dependencies and puts the four commands — `tcopy`, `tpaste`,
 `fcopy`, `fpaste` — on your PATH. On Windows npm generates `.cmd` and `.ps1`
 shims, so they work the same in cmd, PowerShell and Git Bash.  
 
-Follow the [setup guide](doc/Setup.md) on each machine.
+Then run the interactive setup:  
+
+```
+tcopy setup
+```
 
 To remove it again, run `./uninstall.sh` (or `npm rm -g tcopy` on Windows).
 Your configuration is kept unless you pass `--purge`.  
@@ -92,7 +96,7 @@ Documentation
 | Document | Contents |
 |----------|----------|
 | [Modes](docs/05_Modes.md)                | Server mode vs storage mode, and how text and files move in each |
-| [Commands](docs/04_Commands.md)           | Management commands — `start`, `stop`, `restart`, `info`, `clear`, `reset`, `update` |
+| [Commands](docs/04_Commands.md)           | Management commands — `setup`, `start`, `stop`, `restart`, `info`, `clear`, `reset`, `update` |
 | [Configuration](docs/03_Configuration.md) | Every setting, where it is stored, and the runtime state directory |
 | [PM2](docs/06_PM2.md)                     | Running the server or client under PM2 — `ecosystem.config.cjs` and `PM2_NAME` |
 | [Clipboard](docs/02_Clipboard.md)         | The `.clipboard` file — where it lives and its format |

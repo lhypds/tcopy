@@ -143,5 +143,5 @@ fi
 version="$(tcopy --version 2>/dev/null || echo unknown)"
 
 step "Installed tcopy $version"
-echo "Next step:  Read doc/Setup.md"
+echo "Next step:  tcopy setup"
 echo "Uninstall:  ./uninstall.sh"

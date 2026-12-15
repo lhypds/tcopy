@@ -31,7 +31,7 @@ Files
 They are plain `KEY=value` files. `#` starts a comment, and values are never
 interpolated, so a Windows path like `C:\Users\me` stays intact.  
 
-For configuration examples, see the [setup guide](../doc/Setup.md).
+Normally you do not edit them by hand — `tcopy setup` writes them for you.  
 
 
 `tcopy.env`

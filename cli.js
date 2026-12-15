@@ -12,13 +12,15 @@ import {
   ensureEnvFile,
   resetEnvFile,
   readEnvValue,
+  writeEnvValue,
   getMode,
   setMode,
   getStoragePaths,
   migrateLegacyConfig,
+  resolveHome,
 } from './config.js';
 import * as daemon from './daemon.js';
-import { askChoice, closePrompts, PromptAbortError } from './utils/prompt.js';
+import { askChoice, askText, closePrompts, PromptAbortError } from './utils/prompt.js';
 import { copy as storageCopy } from './storage_mode/copy.js';
 import { paste as storagePaste } from './storage_mode/paste.js';
 
@@ -37,6 +39,7 @@ The four commands:
   fpaste [dir]           Paste stored file(s) into dir (default: current directory)
 
 Management (via tcopy):
+  setup                  Choose the mode and configure it
   start | stop | restart Manage the background process
   info                   Show version, mode and process status
   clear                  Delete runtime files (logs, pids, clipboard)
@@ -61,6 +64,11 @@ const MODE_CHOICES = [
   { value: 'storage', key: 't' },
 ];
 
+const ENVIRONMENT_CHOICES = [
+  { value: 'server', key: 's' },
+  { value: 'client', key: 'c' },
+];
+
 // --- helpers ----------------------------------------------------------------
 
 /** Runs a bundled Node script in the foreground, inheriting the terminal. */
@@ -74,6 +82,16 @@ function runNodeScript(relativePath, args) {
     return 1;
   }
   return result.status ?? 1;
+}
+
+/** Prompts until the answer is a usable TCP port, then returns it as a string. */
+async function askPort(question, defaultValue) {
+  for (;;) {
+    const answer = await askText(question, { defaultValue });
+    const port = Number(answer);
+    if (Number.isInteger(port) && port >= 1 && port <= 65535) return String(port);
+    console.log('Enter a port number between 1 and 65535.');
+  }
 }
 
 async function ensureMode() {
@@ -222,11 +240,67 @@ async function cmdPasteFile(args) {
   return dispatchPaste(['-f', targets[0] ?? '.']);
 }
 
+async function cmdSetup() {
+  ensureDirs();
+  ensureEnvFile('tcopy');
+
+  const mode = await askChoice('Choose MODE', MODE_CHOICES);
+  setMode(mode);
+
+  if (mode === 'storage') {
+    ensureEnvFile('storage');
+    const { storagePath } = getStoragePaths();
+    const answer = await askText(
+      'Enter STORAGE_PATH (a folder synced between your machines)',
+      { defaultValue: storagePath }
+    );
+    // Stored absolute: the value is read back from processes with different
+    // working directories.
+    writeEnvValue('storage', 'STORAGE_PATH', path.resolve(resolveHome(answer)));
+
+    const resolved = getStoragePaths();
+    fs.mkdirSync(resolved.storagePath, { recursive: true });
+    console.log(`Storage path set to: ${resolved.storagePath}`);
+  } else {
+    ensureEnvFile('server');
+    const environment = await askChoice('Enter ENVIRONMENT', ENVIRONMENT_CHOICES);
+    writeEnvValue('server', 'ENVIRONMENT', environment);
+
+    if (environment === 'client') {
+      const current = readEnvValue('server', 'SERVER_BASE_URL');
+      const baseUrl = await askText(
+        'Enter SERVER_BASE_URL (e.g. http://localhost:5460)',
+        current ? { defaultValue: current } : {}
+      );
+      writeEnvValue('server', 'SERVER_BASE_URL', baseUrl);
+    } else {
+      const port = await askPort(
+        'Enter PORT (the port the server listens on)',
+        readEnvValue('server', 'PORT')
+      );
+      writeEnvValue('server', 'PORT', port);
+    }
+
+    // Asked for both roles: pm2 supervises the client as readily as the server,
+    // and only ecosystem.config.cjs reads it — see docs/06_PM2.md.
+    const pm2Name = await askText(
+      'Enter PM2_NAME (process name if you run tcopy under pm2)',
+      { defaultValue: readEnvValue('server', 'PM2_NAME') }
+    );
+    writeEnvValue('server', 'PM2_NAME', pm2Name);
+
+    console.log(`Environment set to: ${environment}`);
+  }
+
+  console.log(`Setup completed. Configuration: ${configDir}`);
+  return 0;
+}
+
 async function cmdStart() {
   const mode = await ensureMode();
   const target = daemonFor(mode);
   if (!target) {
-    console.error("Error: ENVIRONMENT is not configured. See doc/Setup.md.");
+    console.error("Error: ENVIRONMENT is not configured. Run 'tcopy setup' first.");
     return 1;
   }
 
@@ -249,7 +323,7 @@ async function cmdStop() {
   const mode = await ensureMode();
   const target = daemonFor(mode);
   if (!target) {
-    console.error("Error: ENVIRONMENT is not configured. See doc/Setup.md.");
+    console.error("Error: ENVIRONMENT is not configured. Run 'tcopy setup' first.");
     return 1;
   }
 
@@ -269,7 +343,6 @@ async function cmdRestart() {
 }
 
 async function cmdInfo() {
-  for (const scope of Object.keys(ENV_FILES)) ensureEnvFile(scope);
   const mode = getMode();
   console.log(`tcopy ${VERSION}`);
   console.log(`Config: ${configDir}`);
@@ -440,6 +513,8 @@ async function runInner(argv) {
       return cmdCopyText(rest);
     case 'paste':
       return cmdPasteText(rest);
+    case 'setup':
+      return cmdSetup();
     case 'start':
       return cmdStart();
     case 'stop':

@@ -3,7 +3,8 @@ Two Modes
 =========
 
 
-`tcopy` can move your clipboard between machines in two different ways. Choose a mode using the [setup guide](../doc/Setup.md).
+`tcopy` can move your clipboard between machines in two different ways. Pick
+one at `tcopy setup`.  
 
 | | Server Mode | Storage Mode |
 |---|---|---|
@@ -17,7 +18,7 @@ Server Mode
 
 A server.  
 Machine A and Machine B.  
-On server, machine A and B, install `tcopy` and follow the [setup guide](../doc/Setup.md).
+On server, machine A and B, install `tcopy` and run `tcopy setup`.  
 Select server mode, and select environment.  
 
 On server, machine A and B, run `tcopy start` to start `server` and `client`.  
@@ -46,7 +47,7 @@ Storage Mode
 
 A shared file storage.  
 Machine A and Machine B.  
-On machine A and B, install `tcopy` and follow the [setup guide](../doc/Setup.md).
+On machine A and B, install `tcopy` and run `tcopy setup`.  
 Select storage mode. For storage path, you can select a local folder, or a network share folder.  
 
 In storage mode, you can start a watcher to automatically get the clipboard content from the shared storage.  
