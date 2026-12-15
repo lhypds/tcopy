@@ -22,8 +22,7 @@
 // Never set `script:` to `tcopy start` or ./start.sh: both spawn a detached
 // child and exit, which pm2 reads as an instant crash and restart-loops on.
 //
-// PM2_NAME, ENVIRONMENT and PORT come from server.env, the file `tcopy setup`
-// writes. Unlike the other repos, tcopy keeps its config in a per-user
+// PM2_NAME, ENVIRONMENT and PORT come from server.env. Unlike the other repos, tcopy keeps its config in a per-user
 // directory instead of the checkout (config.js explains why), so the path is
 // resolved here the same way config.js resolves it. They are read at config
 // time rather than left to the env block below because the processes load
@@ -78,7 +77,7 @@ const SCRIPTS = {
 if (MODE !== 'server' || !SCRIPTS[ENVIRONMENT]) {
   throw new Error(
     `tcopy: pm2 manages server mode only, with ENVIRONMENT set to 'server' or 'client'. ` +
-      `Found MODE='${MODE}', ENVIRONMENT='${ENVIRONMENT}' in ${CONFIG_DIR}. Run \`tcopy setup\`.`
+      `Found MODE='${MODE}', ENVIRONMENT='${ENVIRONMENT}' in ${CONFIG_DIR}. See doc/Setup.md.`
   );
 }
 

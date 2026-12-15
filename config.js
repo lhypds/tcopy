@@ -52,6 +52,25 @@ const DEFAULTS = {
   },
 };
 
+const ENV_COMMENTS = {
+  tcopy: {
+    MODE: 'Choose server for a server/client network or storage for a shared folder.',
+  },
+  server: {
+    ENVIRONMENT: 'Use server on the host and client on each machine that copies or pastes.',
+    PORT: 'Local listening port. For example, use 5460 on the server and 5461 on a client.',
+    PM2_NAME: 'Process name shown by PM2 when using ecosystem.config.cjs.',
+    LINE_ENDING_SAVING: 'Legacy setting. Server mode preserves the original line endings.',
+    DEBUG: 'Set to true to include debug messages in the logs.',
+    SERVER_BASE_URL: 'Clients only. Enter the reachable server URL, e.g. http://server.example:5460.',
+  },
+  storage: {
+    STORAGE_PATH: 'Absolute path to the shared or synced folder. Blank uses local state/storage.',
+    CLIPBOARD_FILE: 'Name of the clipboard file in that folder. Use the same name on every machine.',
+    LINE_ENDING_SAVING: 'Line endings for saved clipboard text. Choose CRLF, LF or CR.',
+  },
+};
+
 export function ensureDirs() {
   fs.mkdirSync(configDir, { recursive: true });
   fs.mkdirSync(stateDir, { recursive: true });
@@ -151,8 +170,8 @@ export function ensureEnvFile(scope) {
   if (fs.existsSync(file)) return;
   const defaults = DEFAULTS[scope] ?? {};
   const body = Object.entries(defaults)
-    .map(([key, value]) => `${key}=${value}`)
-    .join('\n');
+    .map(([key, value]) => `# ${ENV_COMMENTS[scope][key]}\n${key}=${value}`)
+    .join('\n\n');
   fs.writeFileSync(file, `${body}\n`, 'utf8');
 }
 
