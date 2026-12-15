@@ -2,7 +2,7 @@
 import { readId } from '../utils/idUtils.js';
 import { loadIntoProcessEnv, stateFile } from '../../config.js';
 
-loadIntoProcessEnv('server');
+loadIntoProcessEnv();
 
 const REQUEST_TIMEOUT_MS = parseFloat(process.env.REQUEST_TIMEOUT_SECONDS ?? '5') * 1000;
 

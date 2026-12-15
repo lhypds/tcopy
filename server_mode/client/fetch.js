@@ -3,7 +3,7 @@ import { clearProgressBar, renderProgressBar } from '../utils/progressUtils.js';
 import { createLogger } from '../utils/logUtils.js';
 import { loadIntoProcessEnv } from '../../config.js';
 
-loadIntoProcessEnv('server');
+loadIntoProcessEnv();
 
 // Remote server base URL
 const baseUrl = process.env.SERVER_BASE_URL;

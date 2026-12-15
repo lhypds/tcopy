@@ -10,7 +10,7 @@ import { startSseHeartbeat } from '../utils/sseUtils.js';
 import { loadIntoProcessEnv, stateFile } from '../../config.js';
 import { acceptsHtml } from './contentNegotiation.js';
 
-loadIntoProcessEnv('server');
+loadIntoProcessEnv();
 
 // Logger
 const log = createLogger('server-app.log');

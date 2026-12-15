@@ -1,6 +1,6 @@
 // PM2 process config for tcopy's server-mode background process.
 //
-// Which process that is comes from ENVIRONMENT in .env.server: the relay
+// Which process that is comes from ENVIRONMENT in .env: the relay
 // (server_mode/server/serve.js) on the server, or the clipboard client
 // (server_mode/client/client.js) on a client. Both are long-lived and benefit
 // equally from surviving crashes and reboots, which is why one file covers the
@@ -22,17 +22,17 @@
 // Never set `script:` to `tcopy start` or ./start.sh: both spawn a detached
 // child and exit, which pm2 reads as an instant crash and restart-loops on.
 //
-// PM2_NAME, ENVIRONMENT and PORT come from .env.server (see docs/00_Setup.md).
+// PM2_NAME, ENVIRONMENT and PORT come from .env (see docs/00_Setup.md).
 // Unlike the other repos, tcopy keeps its config in a per-user
 // directory instead of the checkout (config.js explains why), so the path is
 // resolved here the same way config.js resolves it. They are read at config
 // time rather than left to the env block below because the processes load
-// .env.server over process.env on startup — anything set only in the env block
+// .env over process.env on startup — anything set only in the env block
 // would be overwritten by the file anyway.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { renameEnvFiles } = require('./utils/renameEnvFiles.cjs');
+const { mergeEnvFiles } = require('./utils/mergeEnvFiles.cjs');
 
 // Mirrors configDir() in config.js. Duplicated rather than imported because
 // that file is ESM and a PM2 config has to be CommonJS.
@@ -49,22 +49,22 @@ function configDir() {
 }
 
 const CONFIG_DIR = configDir();
-renameEnvFiles(CONFIG_DIR);
+mergeEnvFiles(CONFIG_DIR);
 
-function readEnv(file) {
+function readEnv() {
   try {
-    return fs.readFileSync(path.join(CONFIG_DIR, file), 'utf8');
+    return fs.readFileSync(path.join(CONFIG_DIR, '.env'), 'utf8');
   } catch {
     return '';
   }
 }
 
-function getEnvVar(key, defaultValue, file = '.env.server') {
-  const match = readEnv(file).match(new RegExp(`^${key}=(.*)$`, 'm'));
+function getEnvVar(key, defaultValue) {
+  const match = readEnv().match(new RegExp(`^${key}=(.*)$`, 'm'));
   return match ? match[1].trim() : defaultValue;
 }
 
-const MODE = getEnvVar('MODE', '', '.env');
+const MODE = getEnvVar('MODE', '');
 const ENVIRONMENT = getEnvVar('ENVIRONMENT', '');
 const PM2_NAME = getEnvVar('PM2_NAME', 'tcopy');
 const PORT = getEnvVar('PORT', '5460');
@@ -74,7 +74,7 @@ const SCRIPTS = {
   client: 'server_mode/client/client.js',
 };
 
-// MODE is checked as well as ENVIRONMENT because .env.server keeps its old
+// MODE is checked as well as ENVIRONMENT because .env keeps its old
 // ENVIRONMENT after a switch to storage mode — testing ENVIRONMENT alone would
 // start a server-mode process for a machine that no longer runs one.
 if (MODE !== 'server' || !SCRIPTS[ENVIRONMENT]) {

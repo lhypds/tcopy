@@ -36,7 +36,8 @@ This installs the dependencies and puts the four commands — `tcopy`, `tpaste`,
 `fcopy`, `fpaste` — on your PATH. On Windows npm generates `.cmd` and `.ps1`
 shims, so they work the same in cmd, PowerShell and Git Bash.  
 
-Then configure each machine — see [Setup](docs/00_Setup.md).  
+Then run `./setup.sh` on each machine to create its `.env`, and edit it — see
+[Setup](docs/00_Setup.md), also for Windows.  
 
 To remove it again, run `./uninstall.sh` (or `npm rm -g tcopy` on Windows).
 Your configuration is kept unless you pass `--purge`.  

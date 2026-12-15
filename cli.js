@@ -7,9 +7,8 @@ import {
   packageRoot,
   configDir,
   stateDir,
-  ENV_FILES,
+  envFile,
   ensureDirs,
-  ensureEnvFile,
   resetEnvFile,
   readEnvValue,
   getMode,
@@ -90,7 +89,7 @@ function daemonFor(mode) {
   if (mode === 'storage') {
     return { name: 'watch', script: 'storage_mode/watchEntry.js', label: 'clipboard watcher' };
   }
-  const environment = readEnvValue('server', 'ENVIRONMENT');
+  const environment = readEnvValue('ENVIRONMENT');
   if (environment === 'server') {
     return { name: 'server', script: 'server_mode/server/serve.js', label: 'tcopy server' };
   }
@@ -101,7 +100,7 @@ function daemonFor(mode) {
 }
 
 function requireServerClient() {
-  const environment = readEnvValue('server', 'ENVIRONMENT');
+  const environment = readEnvValue('ENVIRONMENT');
   if (environment !== 'client') {
     console.error(
       `Error: ENVIRONMENT is '${environment || '(unset)'}', not 'client'. This command is for clients only.`
@@ -113,7 +112,7 @@ function requireServerClient() {
 
 /** Detect a client managed outside the built-in daemon, such as by PM2. */
 async function hasLocalClientEndpoint() {
-  const port = readEnvValue('server', 'PORT');
+  const port = readEnvValue('PORT');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 750);
 
@@ -226,7 +225,7 @@ async function cmdStart() {
   const mode = await ensureMode();
   const target = daemonFor(mode);
   if (!target) {
-    console.error(`Error: ENVIRONMENT is not set in ${ENV_FILES.server}. See docs/00_Setup.md.`);
+    console.error(`Error: ENVIRONMENT is not set in ${envFile}. See docs/00_Setup.md.`);
     return 1;
   }
 
@@ -249,7 +248,7 @@ async function cmdStop() {
   const mode = await ensureMode();
   const target = daemonFor(mode);
   if (!target) {
-    console.error(`Error: ENVIRONMENT is not set in ${ENV_FILES.server}. See docs/00_Setup.md.`);
+    console.error(`Error: ENVIRONMENT is not set in ${envFile}. See docs/00_Setup.md.`);
     return 1;
   }
 
@@ -275,13 +274,13 @@ async function cmdInfo() {
   console.log(`Current mode: ${mode || '(not set)'}`);
 
   if (mode === 'server') {
-    const environment = readEnvValue('server', 'ENVIRONMENT');
+    const environment = readEnvValue('ENVIRONMENT');
     console.log(`Current environment: ${environment || '(not set)'}`);
     if (environment === 'client') {
-      console.log(`Server base URL: ${readEnvValue('server', 'SERVER_BASE_URL') || '(not set)'}`);
+      console.log(`Server base URL: ${readEnvValue('SERVER_BASE_URL') || '(not set)'}`);
     }
-    console.log(`Port: ${readEnvValue('server', 'PORT')}`);
-    console.log(`PM2 name: ${readEnvValue('server', 'PM2_NAME')}`);
+    console.log(`Port: ${readEnvValue('PORT')}`);
+    console.log(`PM2 name: ${readEnvValue('PM2_NAME')}`);
   } else if (mode === 'storage') {
     const { storagePath, clipboardFilePath } = getStoragePaths();
     console.log(`Storage path: ${storagePath}`);
@@ -328,7 +327,7 @@ async function cmdReset() {
   }
 
   cmdClear();
-  for (const scope of Object.keys(ENV_FILES)) resetEnvFile(scope);
+  resetEnvFile();
 
   console.log('Reset complete.');
   return 0;
@@ -358,9 +357,8 @@ function cmdUpdate() {
 /** Shared start-up: config directory plus one-off migration from the 0.0.x layout. */
 function bootstrap() {
   ensureDirs();
-  const migrated = migrateLegacyConfig();
-  if (migrated.length > 0) {
-    console.log(`Migrated existing configuration (${migrated.join(', ')}) to ${configDir}`);
+  if (migrateLegacyConfig()) {
+    console.log(`Migrated existing configuration to ${envFile}`);
   }
 }
 

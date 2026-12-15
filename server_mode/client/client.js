@@ -13,7 +13,7 @@ import { readPlainTextClipboard } from '../utils/clipboardUtils.js';
 
 import { loadIntoProcessEnv, stateFile } from '../../config.js';
 
-loadIntoProcessEnv('server');
+loadIntoProcessEnv();
 
 import wrtc from "@roamhq/wrtc";
 import { resolvePath } from '../utils/pathUtils.js';

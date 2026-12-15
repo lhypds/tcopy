@@ -2,9 +2,8 @@ Setup
 =====
 
 
-Configure every machine once after installing. Settings are plain `KEY=value`
-files in the config directory; create the directory and files if they do not
-exist yet.  
+Configure every machine once after installing. All settings go in one
+`KEY=value` file named `.env` in the config directory:  
 
 | Platform      | Config directory   |
 |---------------|--------------------|
@@ -12,6 +11,24 @@ exist yet.
 | Windows       | `%APPDATA%\tcopy\` |
 
 `tcopy info` prints the path actually in use.  
+
+On macOS and Linux, create it from [.env.example](../.env.example) by running
+this in the checkout:  
+
+```
+./setup.sh
+```
+
+An existing `.env` is never overwritten. On Windows, copy the file yourself, in
+cmd:  
+
+```
+mkdir "%APPDATA%\tcopy"
+copy .env.example "%APPDATA%\tcopy\.env"
+```
+
+Then edit the copy. The comments in it explain every setting; the sections below
+show the ones each mode needs.  
 
 Pick one mode and use it on all machines:  
 
@@ -24,15 +41,10 @@ See [05_Modes.md](05_Modes.md) for how they differ.
 Storage mode
 ------------
 
-On every machine, `.env`:  
+On every machine, `.env`, with the path of the shared folder on that machine:  
 
 ```
 MODE=storage
-```
-
-and `.env.storage`, with the path of the shared folder on that machine:  
-
-```
 STORAGE_PATH=/Users/me/Dropbox/tcopy
 ```
 
@@ -45,22 +57,18 @@ automatically. Without it, use `tpaste`.
 Server mode
 -----------
 
-On every machine, including the server, `.env`:  
+On the server, `.env`:  
 
 ```
 MODE=server
-```
-
-On the server, `.env.server`:  
-
-```
 ENVIRONMENT=server
 PORT=5460
 ```
 
-On each client, `.env.server`, with the address of your server:  
+On each client, `.env`, with the address of your server:  
 
 ```
+MODE=server
 ENVIRONMENT=client
 SERVER_BASE_URL=http://192.168.1.10:5460
 PORT=5461
@@ -89,6 +97,6 @@ and run `tpaste` on another. The clipboard there should now contain `hello`.
 Changing settings
 -----------------
 
-Edit the files again, then run `tcopy restart` if the background process is
+Edit `.env` again, then run `tcopy restart` if the background process is
 running. Every available setting is listed in
 [03_Configuration.md](03_Configuration.md).  

@@ -23,27 +23,25 @@ Files
 
 | File            | Purpose                                     |
 |-----------------|---------------------------------------------|
-| `.env`          | `MODE` — `server` or `storage`               |
-| `.env.server`   | Server mode settings                         |
-| `.env.storage`  | Storage mode settings                        |
+| `.env`          | All settings, for both modes                 |
 | `state/`        | Logs, pid files, peer ids, clipboard file    |
 
-They are plain `KEY=value` files. `#` starts a comment, and values are never
+`.env` is a plain `KEY=value` file. `#` starts a comment, and values are never
 interpolated, so a Windows path like `C:\Users\me` stays intact.  
 
-You edit them by hand — see [00_Setup.md](00_Setup.md) for what each machine needs.  
+You edit it by hand — see [00_Setup.md](00_Setup.md) for what each machine needs.  
 
 
-`.env`
-------
+Mode
+----
 
 | Key    | Default | Description                       |
 |--------|---------|-----------------------------------|
 | `MODE` | *(unset)* | `server` or `storage`. Asked on first use if empty. |
 
 
-`.env.server`
--------------
+Server mode settings
+--------------------
 
 | Key                  | Default   | Description                                        |
 |----------------------|-----------|----------------------------------------------------|
@@ -57,8 +55,8 @@ Line endings are not converted in server mode — the text is relayed as-is.
 `LINE_ENDING_SAVING` only applies to storage mode.  
 
 
-`.env.storage`
---------------
+Storage mode settings
+---------------------
 
 | Key                  | Default      | Description                                    |
 |----------------------|--------------|------------------------------------------------|
@@ -89,8 +87,9 @@ Runtime artifacts, safe to delete — `tcopy clear` removes them for you.
 Upgrading
 ---------
 
-The files used to be called `tcopy.env`, `server.env` and `storage.env`. They
-are renamed automatically the next time tcopy runs.  
+Settings used to be split over `tcopy.env`, `server.env` and `storage.env` (or
+`.env.server` and `.env.storage`). They are merged into `.env` automatically the
+next time tcopy runs, and the old files are removed.  
 
 
 Upgrading from 0.0.x

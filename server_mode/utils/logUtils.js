@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { loadIntoProcessEnv, stateFile } from '../../config.js';
 
-loadIntoProcessEnv('server');
+loadIntoProcessEnv();
 
 export function createLogger(logFile) {
   // Bare names land in the per-user state directory; the process CWD is

@@ -5,7 +5,7 @@ import fs from 'fs';
 import { parseFileReferences } from '../../utils/fileRefs.js';
 import { loadIntoProcessEnv } from '../../config.js';
 
-loadIntoProcessEnv('server');
+loadIntoProcessEnv();
 
 const baseUrl = process.env.SERVER_BASE_URL;
 if (!baseUrl) {

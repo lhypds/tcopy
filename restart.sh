@@ -5,7 +5,7 @@
 # The checkout is fast-forwarded and its dependencies are refreshed first. In
 # server mode, with pm2 installed, this then restarts the pm2 process defined by
 # ecosystem.config.cjs — the relay on the server, the clipboard client on a
-# client — re-reading PM2_NAME, ENVIRONMENT and PORT from .env.server. Otherwise
+# client — re-reading PM2_NAME, ENVIRONMENT and PORT from .env. Otherwise
 # it wraps `tcopy restart`, which restarts the built-in daemon.
 #
 # Usage:
@@ -43,7 +43,7 @@ echo "==> Restarting tcopy"
 
 # Config lives in a per-user directory rather than the checkout — see config.js.
 CONFIG_DIR="${TCOPY_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/tcopy}"
-node "$SCRIPT_DIR/utils/renameEnvFiles.cjs" "$CONFIG_DIR"
+node "$SCRIPT_DIR/utils/mergeEnvFiles.cjs" "$CONFIG_DIR"
 
 read_env() { # read_env <file> <key>
   [ -f "$1" ] || return 0
@@ -51,11 +51,11 @@ read_env() { # read_env <file> <key>
 }
 
 MODE="$(read_env "$CONFIG_DIR/.env" MODE)"
-ENVIRONMENT="$(read_env "$CONFIG_DIR/.env.server" ENVIRONMENT)"
-PM2_NAME="$(read_env "$CONFIG_DIR/.env.server" PM2_NAME)"
-PORT="$(read_env "$CONFIG_DIR/.env.server" PORT)"
+ENVIRONMENT="$(read_env "$CONFIG_DIR/.env" ENVIRONMENT)"
+PM2_NAME="$(read_env "$CONFIG_DIR/.env" PM2_NAME)"
+PORT="$(read_env "$CONFIG_DIR/.env" PORT)"
 
-# MODE is checked as well as ENVIRONMENT: .env.server keeps its old ENVIRONMENT
+# MODE is checked as well as ENVIRONMENT: .env keeps its old ENVIRONMENT
 # after a switch to storage mode, so ENVIRONMENT alone would restart a
 # server-mode process when the watcher was wanted.
 use_pm2=false

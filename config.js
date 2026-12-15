@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renameEnvFiles } from './utils/renameEnvFiles.cjs';
+import { mergeEnvFiles } from './utils/mergeEnvFiles.cjs';
 
 export const packageRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -28,29 +28,20 @@ export const configDir = process.env.TCOPY_CONFIG_DIR
 // Runtime artifacts: pid files, logs, peer ids, the server-side clipboard file.
 export const stateDir = path.join(configDir, 'state');
 
-export const ENV_FILES = {
-  tcopy: path.join(configDir, '.env'),
-  server: path.join(configDir, '.env.server'),
-  storage: path.join(configDir, '.env.storage'),
-};
+export const envFile = path.join(configDir, '.env');
 
 const DEFAULTS = {
-  tcopy: {
-    MODE: '',
-  },
-  server: {
-    ENVIRONMENT: '',
-    PORT: '5460',
-    PM2_NAME: 'tcopy',
-    LINE_ENDING_SAVING: 'CR',
-    DEBUG: 'false',
-    SERVER_BASE_URL: '',
-  },
-  storage: {
-    STORAGE_PATH: '',
-    CLIPBOARD_FILE: '.clipboard',
-    LINE_ENDING_SAVING: 'CRLF',
-  },
+  MODE: '',
+  // Server mode
+  ENVIRONMENT: '',
+  SERVER_BASE_URL: '',
+  PORT: '5460',
+  PM2_NAME: 'tcopy',
+  DEBUG: 'false',
+  // Storage mode
+  STORAGE_PATH: '',
+  CLIPBOARD_FILE: '.clipboard',
+  LINE_ENDING_SAVING: 'CRLF',
 };
 
 export function ensureDirs() {
@@ -93,32 +84,20 @@ export function parseEnv(text) {
   return result;
 }
 
-export function readEnvFile(scope) {
-  const file = ENV_FILES[scope];
-  if (!file) throw new Error(`Unknown config scope: ${scope}`);
-  if (!fs.existsSync(file)) return new Map();
-  return parseEnv(fs.readFileSync(file, 'utf8'));
+export function readEnvFile() {
+  if (!fs.existsSync(envFile)) return new Map();
+  return parseEnv(fs.readFileSync(envFile, 'utf8'));
 }
 
-export function readEnvValue(scope, key) {
-  const fromFile = readEnvFile(scope).get(key);
-  if (fromFile !== undefined && fromFile !== '') return fromFile;
-  const fallback = DEFAULTS[scope]?.[key];
-  return fromFile !== undefined ? fromFile : (fallback ?? '');
+export function readEnvValue(key) {
+  return readEnvFile().get(key) ?? DEFAULTS[key] ?? '';
 }
 
-// Rewrites a single key while preserving comments, ordering and unknown keys —
+// Rewrites the given keys while preserving comments, ordering and unknown keys —
 // this is what the old awk/sed block in tcopy.sh was doing.
-export function writeEnvValue(scope, key, value) {
-  writeEnvValues(scope, { [key]: value });
-}
-
-export function writeEnvValues(scope, updates) {
+export function writeEnvValues(updates) {
   ensureDirs();
-  const file = ENV_FILES[scope];
-  if (!file) throw new Error(`Unknown config scope: ${scope}`);
-
-  const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const existing = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '';
   const lines = existing === '' ? [] : existing.split(/\r?\n/);
   const pending = new Map(Object.entries(updates));
 
@@ -142,68 +121,60 @@ export function writeEnvValues(scope, updates) {
   while (rewritten.length > 0 && rewritten[rewritten.length - 1] === '') {
     rewritten.pop();
   }
-  fs.writeFileSync(file, `${rewritten.join('\n')}\n`, 'utf8');
+  fs.writeFileSync(envFile, `${rewritten.join('\n')}\n`, 'utf8');
 }
 
-// Seeds a config file with commented defaults on first use.
-export function ensureEnvFile(scope) {
+// Seeds the config file with defaults on first use.
+export function ensureEnvFile() {
   ensureDirs();
-  const file = ENV_FILES[scope];
-  if (fs.existsSync(file)) return;
-  const defaults = DEFAULTS[scope] ?? {};
-  const body = Object.entries(defaults)
+  if (fs.existsSync(envFile)) return;
+  const body = Object.entries(DEFAULTS)
     .map(([key, value]) => `${key}=${value}`)
     .join('\n');
-  fs.writeFileSync(file, `${body}\n`, 'utf8');
+  fs.writeFileSync(envFile, `${body}\n`, 'utf8');
 }
 
-export function resetEnvFile(scope) {
-  ensureDirs();
-  const file = ENV_FILES[scope];
-  fs.rmSync(file, { force: true });
-  ensureEnvFile(scope);
+export function resetEnvFile() {
+  fs.rmSync(envFile, { force: true });
+  ensureEnvFile();
 }
 
 // --- migration --------------------------------------------------------------
 // Carry settings over from the pre-0.1 layout (.env files inside the checkout)
 // so upgrading users do not silently lose their configuration.
-const LEGACY_SOURCES = [
-  { scope: 'tcopy', file: path.join(packageRoot, '.env') },
-  { scope: 'server', file: path.join(packageRoot, 'server_mode', '.env') },
-  { scope: 'storage', file: path.join(packageRoot, 'storage_mode', '.env') },
+const LEGACY_FILES = [
+  path.join(packageRoot, '.env'),
+  path.join(packageRoot, 'server_mode', '.env'),
+  path.join(packageRoot, 'storage_mode', '.env'),
 ];
 
-// Settings that no longer mean anything after the rewrite. PM2_NAME was here
-// until ecosystem.config.cjs brought it back — it is read from .env.server when
-// the server runs under PM2, so a migrating value is worth keeping.
-const OBSOLETE_KEYS = new Set();
-
+/** Returns whether settings were carried over from the checkout. */
 export function migrateLegacyConfig() {
-  // First, so that settings under the old names win over the 0.0.x ones.
-  renameEnvFiles(configDir);
+  // First, so that per-user settings win over the 0.0.x ones.
+  mergeEnvFiles(configDir);
+  if (fs.existsSync(envFile)) return false;
 
-  const migrated = [];
-  for (const { scope, file } of LEGACY_SOURCES) {
-    if (fs.existsSync(ENV_FILES[scope])) continue;
+  const values = new Map();
+  for (const file of LEGACY_FILES) {
     if (!fs.existsSync(file)) continue;
-
-    const values = parseEnv(fs.readFileSync(file, 'utf8'));
-    for (const key of OBSOLETE_KEYS) values.delete(key);
-
-    // The old STORAGE_PATH was relative to storage_mode/, a directory that no
-    // longer exists. Drop it so the default applies rather than silently
-    // resolving against whatever directory tcopy is invoked from.
-    const storagePath = values.get('STORAGE_PATH');
-    if (storagePath !== undefined && (storagePath === '' || !path.isAbsolute(resolveHome(storagePath)))) {
-      values.delete('STORAGE_PATH');
-    }
-
-    if (values.size === 0) continue;
-    ensureEnvFile(scope);
-    writeEnvValues(scope, Object.fromEntries(values));
-    migrated.push(scope);
+    const legacy = parseEnv(fs.readFileSync(file, 'utf8'));
+    // Server mode never used this; only the storage value means anything.
+    if (path.basename(path.dirname(file)) === 'server_mode') legacy.delete('LINE_ENDING_SAVING');
+    for (const [key, value] of legacy) values.set(key, value);
   }
-  return migrated;
+
+  // The old STORAGE_PATH was relative to storage_mode/, a directory that no
+  // longer exists. Drop it so the default applies rather than silently
+  // resolving against whatever directory tcopy is invoked from.
+  const storagePath = values.get('STORAGE_PATH');
+  if (storagePath !== undefined && (storagePath === '' || !path.isAbsolute(resolveHome(storagePath)))) {
+    values.delete('STORAGE_PATH');
+  }
+
+  if (values.size === 0) return false;
+  ensureEnvFile();
+  writeEnvValues(Object.fromEntries(values));
+  return true;
 }
 
 // --- resolved views ---------------------------------------------------------
@@ -218,41 +189,40 @@ export function resolveHome(inputPath) {
 }
 
 export function getMode() {
-  return readEnvValue('tcopy', 'MODE');
+  return readEnvValue('MODE');
 }
 
 export function setMode(mode) {
-  ensureEnvFile('tcopy');
-  writeEnvValue('tcopy', 'MODE', mode);
+  ensureEnvFile();
+  writeEnvValues({ MODE: mode });
 }
 
 // Storage mode defaults to a directory inside the config dir so a fresh install
 // works without the user picking a path first.
 export function getStoragePaths() {
-  const configured = resolveHome(readEnvValue('storage', 'STORAGE_PATH'));
+  const configured = resolveHome(readEnvValue('STORAGE_PATH'));
   // A relative value is resolved against the state directory, never the CWD,
   // so the storage location does not depend on where tcopy was invoked.
   const storagePath = configured
     ? path.resolve(stateDir, configured)
     : path.join(stateDir, 'storage');
-  const clipboardFile = readEnvValue('storage', 'CLIPBOARD_FILE') || '.clipboard';
+  const clipboardFile = readEnvValue('CLIPBOARD_FILE') || '.clipboard';
   return {
     storagePath,
     clipboardFile,
     clipboardFilePath: path.join(storagePath, clipboardFile),
-    lineEnding: readEnvValue('storage', 'LINE_ENDING_SAVING') || 'CRLF',
+    lineEnding: readEnvValue('LINE_ENDING_SAVING') || 'CRLF',
   };
 }
 
-// Loads a config scope into process.env for the server-mode modules, which
+// Loads the configuration into process.env for the server-mode modules, which
 // read their settings via process.env.
-export function loadIntoProcessEnv(scope) {
-  renameEnvFiles(configDir);
-  for (const [key, value] of readEnvFile(scope)) {
+export function loadIntoProcessEnv() {
+  mergeEnvFiles(configDir);
+  for (const [key, value] of readEnvFile()) {
     if (value !== '') process.env[key] = value;
   }
-  const defaults = DEFAULTS[scope] ?? {};
-  for (const [key, value] of Object.entries(defaults)) {
+  for (const [key, value] of Object.entries(DEFAULTS)) {
     if (process.env[key] === undefined && value !== '') process.env[key] = value;
   }
   process.env.TCOPY_STATE_DIR = stateDir;
