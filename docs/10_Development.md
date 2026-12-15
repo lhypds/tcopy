@@ -57,5 +57,6 @@ away from your real configuration in `~/.config/tcopy/`:
 
 ```
 export TCOPY_CONFIG_DIR=/tmp/tcopy-test
-tcopy setup
 ```
+
+Then create the configuration files there — see [Setup.md](Setup.md).  
